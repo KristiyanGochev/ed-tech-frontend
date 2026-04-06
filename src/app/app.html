@@ -1,0 +1,16 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <span class="app-title">
+    <span class="title-full">EdTech Assessment Platform</span>
+    <span class="title-short">Ed Tech</span>
+  </span>
+  <nav class="nav-links">
+    <a mat-button routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+      Assessments
+    </a>
+    <a mat-button routerLink="/reports" routerLinkActive="active-link">
+      Reports
+    </a>
+  </nav>
+</mat-toolbar>
+
+<router-outlet />

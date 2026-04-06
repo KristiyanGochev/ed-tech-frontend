@@ -1,0 +1,176 @@
+<div class="page-container">
+
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>District Summary</mat-card-title>
+      <mat-card-subtitle>Average performance per school for a given program</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+
+      <div class="controls-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Select Program</mat-label>
+          <mat-select [(ngModel)]="summaryProgramId">
+            @for (program of programs; track program.id) {
+              <mat-option [value]="program.id">{{ program.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary"
+          [disabled]="!summaryProgramId || summaryLoading()"
+          (click)="loadSummary()">
+          Load Summary
+        </button>
+      </div>
+
+      @if (summaryLoading()) {
+        <div class="spinner-container">
+          <mat-spinner diameter="40" />
+        </div>
+      }
+
+      @if (summaryError) {
+        <p class="feedback error">{{ summaryError }}</p>
+      }
+
+      @if (summaryResult) {
+        <div class="summary-header">
+          <span class="program-title">{{ summaryResult.program_name }}</span>
+          <span class="district-avg">
+            District Average:
+            <strong>{{ formatPerformance(summaryResult.district_average) }}</strong>
+          </span>
+        </div>
+
+        <table mat-table [dataSource]="summaryResult.schools_performance" class="full-width">
+
+          <ng-container matColumnDef="school_name">
+            <th mat-header-cell *matHeaderCellDef>School</th>
+            <td mat-cell *matCellDef="let row">{{ row.school_name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="avg_performance">
+            <th mat-header-cell *matHeaderCellDef>Avg Performance</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="perf-badge"
+                [class.high]="row.avg_performance >= 0.7"
+                [class.low]="row.avg_performance < 0.7">
+                {{ formatPerformance(row.avg_performance) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="total_students">
+            <th mat-header-cell *matHeaderCellDef>Total Assessments</th>
+            <td mat-cell *matCellDef="let row">{{ row.total_students }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="summaryColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: summaryColumns;"></tr>
+        </table>
+      }
+
+    </mat-card-content>
+  </mat-card>
+
+  <mat-divider />
+
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>School Comparison</mat-card-title>
+      <mat-card-subtitle>Compare two schools on the same program</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+
+      <div class="controls-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Program</mat-label>
+          <mat-select [(ngModel)]="compareProgramId">
+            @for (program of programs; track program.id) {
+              <mat-option [value]="program.id">{{ program.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>School A</mat-label>
+          <mat-select [(ngModel)]="compareSchoolAId">
+            @for (school of schools; track school.id) {
+              <mat-option [value]="school.id">{{ school.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>School B</mat-label>
+          <mat-select [(ngModel)]="compareSchoolBId">
+            @for (school of schools; track school.id) {
+              <mat-option [value]="school.id">{{ school.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary"
+          [disabled]="!compareProgramId || !compareSchoolAId || !compareSchoolBId || compareLoading()"
+          (click)="loadComparison()">
+          Compare
+        </button>
+      </div>
+
+      @if (compareLoading()) {
+        <div class="spinner-container">
+          <mat-spinner diameter="40" />
+        </div>
+      }
+
+      @if (compareError) {
+        <p class="feedback error">{{ compareError }}</p>
+      }
+
+      @if (comparisonResult) {
+
+        @if (comparisonResult.format_warning) {
+          <div class="format-warning">
+            <mat-icon>warning</mat-icon>
+            <span>{{ comparisonResult.format_warning }}</span>
+          </div>
+        }
+
+        <div class="comparison-grid">
+
+          <mat-card class="comparison-card">
+            <mat-card-header>
+              <mat-card-title>{{ comparisonResult.school_a.school_name }}</mat-card-title>
+              <mat-card-subtitle>
+                <mat-chip-set>
+                  <mat-chip>{{ comparisonResult.school_a.format }}</mat-chip>
+                </mat-chip-set>
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="big-number">{{ formatPerformance(comparisonResult.school_a.avg_performance) }}</div>
+              <p class="sub-label">{{ comparisonResult.school_a.total_students }} assessments</p>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="vs-label">VS</div>
+
+          <mat-card class="comparison-card">
+            <mat-card-header>
+              <mat-card-title>{{ comparisonResult.school_b.school_name }}</mat-card-title>
+              <mat-card-subtitle>
+                <mat-chip-set>
+                  <mat-chip>{{ comparisonResult.school_b.format }}</mat-chip>
+                </mat-chip-set>
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="big-number">{{ formatPerformance(comparisonResult.school_b.avg_performance) }}</div>
+              <p class="sub-label">{{ comparisonResult.school_b.total_students }} assessments</p>
+            </mat-card-content>
+          </mat-card>
+
+        </div>
+      }
+
+    </mat-card-content>
+  </mat-card>
+
+</div>

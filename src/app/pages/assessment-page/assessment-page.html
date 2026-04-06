@@ -1,0 +1,112 @@
+<div class="page-container">
+
+  <mat-card class="selectors-card">
+    <mat-card-content>
+      <div class="selectors-row">
+
+        <div class="field-wrapper">
+          <mat-form-field appearance="outline" class="selector-field">
+            <mat-label>School</mat-label>
+            <mat-select [(ngModel)]="selectedSchool" (ngModelChange)="onSchoolChange()">
+              @for (school of schools; track school.id) {
+                <mat-option [value]="school">{{ school.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="field-wrapper"
+          [matTooltip]="programTooltip"
+          matTooltipPosition="above"
+          [matTooltipDisabled]="!!selectedSchool">
+          <mat-form-field appearance="outline" class="selector-field">
+            <mat-label>Program</mat-label>
+            <mat-select
+              [(ngModel)]="selectedProgram"
+              (ngModelChange)="onProgramChange()"
+              [disabled]="!selectedSchool">
+              @for (program of programs; track program.id) {
+                <mat-option [value]="program">{{ program.name }}</mat-option>
+              }
+            </mat-select>
+            @if (loadingConfig()) {
+              <mat-hint>Loading configuration...</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="field-wrapper"
+          [matTooltip]="teacherTooltip"
+          matTooltipPosition="above"
+          [matTooltipDisabled]="!!activeConfig">
+          <mat-form-field appearance="outline" class="selector-field">
+            <mat-label>Teacher</mat-label>
+            <mat-select
+              [(ngModel)]="selectedTeacherId"
+              [disabled]="!activeConfig">
+              @for (teacher of teachers; track teacher.id) {
+                <mat-option [value]="teacher.id">
+                  {{ teacher.first_name }} {{ teacher.last_name }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>No login in this demo — select yourself</mat-hint>
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      @if (configError) {
+        <div class="config-error">
+          <mat-icon>warning</mat-icon>
+          <span>{{ configError }}</span>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (activeConfig && selectedTeacherId && selectedSchool && selectedProgram) {
+    <div class="content-grid">
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Record Assessment</mat-card-title>
+          <mat-card-subtitle>
+            {{ selectedSchool.name }} · {{ selectedProgram.name }} · v{{ activeConfig.version }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <app-assessment-form
+            [config]="activeConfig"
+            [students]="students"
+            [schoolId]="selectedSchool.id"
+            [programId]="selectedProgram.id"
+            [teacherId]="selectedTeacherId"
+            (assessmentSubmitted)="onAssessmentSubmitted()" />
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Student History</mat-card-title>
+          <mat-card-subtitle>View past assessments for a student</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Student</mat-label>
+            <mat-select [(ngModel)]="selectedStudentId">
+              @for (student of students; track student.id) {
+                <mat-option [value]="student.id">
+                  {{ student.first_name }} {{ student.last_name }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-results-history [studentId]="selectedStudentId" />
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+  }
+
+</div>

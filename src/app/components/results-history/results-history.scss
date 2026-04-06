@@ -1,0 +1,60 @@
+.history-card {
+  margin-top: 24px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 16px;
+}
+
+.results-table {
+  width: 100%;
+  min-width: 600px;
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.empty-state {
+  text-align: center;
+  color: rgba(0, 0, 0, 0.5);
+  padding: 24px 0;
+  font-style: italic;
+}
+
+.error-message {
+  color: #c62828;
+  font-size: 14px;
+}
+
+.rubric-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.rubric-criterion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+
+  .criterion-name {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .criterion-score {
+    font-weight: 600;
+    background: #ede7f6;
+    color: #6a1b9a;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+  }
+}
